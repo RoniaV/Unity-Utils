@@ -6,7 +6,7 @@ A collection of scripts, systems and tools that I reuse between my Unity (C#) pr
 
 **What it is:** a set of reusable pieces taken from my projects: from a single script that you drag and drop to complete systems with their own setup. You copy the folder you need into your project.
 
-**What it is not:** a package or a framework. There is no installer and no assembly definitions, and the pieces do not need each other, except for the few dependencies listed in the [DEMO](#demo) section.
+**What it is not:** a package or a framework. There is no installer and no assembly definitions, and the pieces do not need each other.
 
 ### Gameplay
 
