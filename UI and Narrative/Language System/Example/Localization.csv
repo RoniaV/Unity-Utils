@@ -1,0 +1,9 @@
+Key,English,Spanish,Korean
+menu.play,Play,Jugar,플레이
+menu.options,Options,Opciones,옵션
+menu.quit,Quit,Salir,종료
+dialog.welcome,"Welcome, traveler!","¡Bienvenido, viajero!",환영합니다 여행자여!
+dialog.twoLines,"First line
+Second line","Primera línea
+Segunda línea","첫 번째 줄
+두 번째 줄"
