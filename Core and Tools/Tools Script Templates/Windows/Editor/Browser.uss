@@ -1,0 +1,19 @@
+.browser {
+    flex-grow: 1;
+    padding-top: 6px;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+.heading {
+    -unity-font-style: bold;
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+#results {
+    flex-grow: 1;
+    margin-top: 6px;
+}
+.prefab {
+    -unity-text-align: middle-left;
+    height: 22px;
+}

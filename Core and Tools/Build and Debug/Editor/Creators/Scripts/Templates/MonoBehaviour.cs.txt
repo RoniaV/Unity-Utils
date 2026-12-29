@@ -1,0 +1,6 @@
+using UnityEngine;
+
+/// <summary>Controls #TITLE# in the scene.</summary>
+public class #NAME# : MonoBehaviour
+{
+}

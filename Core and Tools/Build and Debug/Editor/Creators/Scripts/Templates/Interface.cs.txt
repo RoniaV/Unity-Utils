@@ -1,0 +1,4 @@
+/// <summary>Defines the contract for #TITLE#.</summary>
+public interface #NAME#
+{
+}

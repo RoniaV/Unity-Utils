@@ -1,0 +1,6 @@
+using UnityEngine;
+
+/// <summary>Displays the field without allowing changes in the inspector.</summary>
+public class #NAME# : PropertyAttribute
+{
+}

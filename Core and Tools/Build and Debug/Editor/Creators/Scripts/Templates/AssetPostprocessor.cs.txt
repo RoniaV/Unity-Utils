@@ -1,0 +1,14 @@
+using UnityEditor;
+
+/// <summary>Disables mipmaps for textures in a dedicated opt-in folder.</summary>
+public class #NAME# : AssetPostprocessor
+{
+    void OnPreprocessTexture()
+    {
+        if (!assetPath.StartsWith("Assets/#NAME#/"))
+            return;
+
+        TextureImporter importer = (TextureImporter)assetImporter;
+        importer.mipmapEnabled = false;
+    }
+}

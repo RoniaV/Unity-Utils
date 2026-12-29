@@ -1,0 +1,4 @@
+/// <summary>Holds the logic for #TITLE#.</summary>
+public class #NAME#
+{
+}

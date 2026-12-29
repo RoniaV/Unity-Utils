@@ -1,0 +1,32 @@
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>Shows the current selection and keeps a note across script reloads.</summary>
+public class #NAME# : EditorWindow
+{
+    [SerializeField] string note;
+
+
+    [MenuItem("Tools/#TITLE#")]
+    private static void Open()
+    {
+        GetWindow<#NAME#>("#TITLE#");
+    }
+
+    void OnSelectionChange()
+    {
+        Repaint();
+    }
+
+    void OnGUI()
+    {
+        EditorGUILayout.LabelField("Selected objects", Selection.objects.Length.ToString());
+        note = EditorGUILayout.TextField("Note", note);
+
+        using (new EditorGUI.DisabledScope(Selection.activeObject == null))
+        {
+            if (GUILayout.Button("Ping Selection"))
+                EditorGUIUtility.PingObject(Selection.activeObject);
+        }
+    }
+}

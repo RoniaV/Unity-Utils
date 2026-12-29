@@ -1,0 +1,24 @@
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+/// <summary>Rebuilds a small UI Toolkit counter after each script reload.</summary>
+public class #NAME# : EditorWindow
+{
+    [SerializeField] int count;
+
+
+    [MenuItem("Tools/#TITLE#")]
+    private static void Open()
+    {
+        GetWindow<#NAME#>("#TITLE#");
+    }
+
+    public void CreateGUI()
+    {
+        rootVisualElement.Clear();
+        Label label = new Label(count.ToString());
+        rootVisualElement.Add(label);
+        rootVisualElement.Add(new Button(() => label.text = (++count).ToString()) { text = "Add One" });
+    }
+}

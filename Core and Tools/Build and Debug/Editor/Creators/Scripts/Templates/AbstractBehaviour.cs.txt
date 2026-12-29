@@ -1,0 +1,6 @@
+using UnityEngine;
+
+/// <summary>Defines the shared behaviour of #TITLE# components.</summary>
+public abstract class #NAME# : MonoBehaviour
+{
+}

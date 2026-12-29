@@ -1,0 +1,8 @@
+using UnityEngine;
+
+/// <summary>Stores shared settings for #TITLE#.</summary>
+[CreateAssetMenu(fileName = "#NAME#", menuName = "Scriptable Objects/#TITLE#")]
+public class #NAME# : ScriptableObject
+{
+    [field: SerializeField, Min(0f)] public float Duration { get; private set; } = 1f;
+}

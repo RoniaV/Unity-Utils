@@ -1,0 +1,12 @@
+using UnityEngine;
+
+/// <summary>Provides #TITLE# helpers for transforms.</summary>
+public static class #NAME#
+{
+    public static void ResetLocalTransform(this Transform target)
+    {
+        target.localPosition = Vector3.zero;
+        target.localRotation = Quaternion.identity;
+        target.localScale = Vector3.one;
+    }
+}
