@@ -1,6 +1,6 @@
 # Tools Script Templates
 
-Templates to copy and paste when making the tools that a technical designer usually needs in Unity. Every folder has the template files and a README with a short how-to guide, a cheat sheet of the most used API and reference links.
+Templates to copy and paste when making tools for Unity. Every folder has the template files and a README with a short how-to guide, a cheat sheet of the most used API and reference links.
 
 | Folder | Templates | For |
 |---|---|---|
