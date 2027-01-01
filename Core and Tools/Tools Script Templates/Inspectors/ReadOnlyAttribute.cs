@@ -1,9 +1,6 @@
 using UnityEngine;
 
-namespace ToolTemplates.Inspectors
+/// <summary>Shows a field in the Inspector without letting it be edited. The drawing is done by ReadOnlyDrawer.</summary>
+public class ReadOnlyAttribute : PropertyAttribute
 {
-    /// <summary>Displays the field without allowing changes in the inspector.</summary>
-    public class ReadOnlyAttribute : PropertyAttribute
-    {
-    }
 }

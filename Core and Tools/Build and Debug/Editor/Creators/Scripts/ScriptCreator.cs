@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -7,92 +6,73 @@ using UnityEngine;
 
 namespace UnityUtils.Creators
 {
-    /// <summary>Expands a local text template only after the new script has a valid name.</summary>
+    /// <summary>Creates a C# script from a template after the user types its name.</summary>
     public class ScriptCreator : ProjectNameAction
     {
         [SerializeField] string template;
-        [SerializeField] string targetType;
         [SerializeField] bool editorOnly;
 
 
-        public static void StartCreation(string key, string name, bool editorOnly = false, Type target = null)
+        public static void StartCreation(string template, string defaultName, bool editorOnly = false)
         {
             ScriptCreator action = CreateInstance<ScriptCreator>();
-            string scriptPath = AssetDatabase.GetAssetPath(MonoScript.FromScriptableObject(action));
-            string path = Path.GetDirectoryName(scriptPath).Replace('\\', '/') + "/Templates/" + key + ".cs.txt";
-            TextAsset asset = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
-
-            if (asset == null || !asset.text.Contains("#NAME#"))
-            {
-                Debug.LogError($"Missing template or #NAME# token at {path}.");
-                DestroyImmediate(action);
-                return;
-            }
-
-            action.template = asset.text;
+            action.template = template;
             action.editorOnly = editorOnly;
-            action.targetType = target == null ? "" : "global::" + target.FullName.Replace('+', '.');
-            action.Begin(name + ".cs", EditorGUIUtility.IconContent("cs Script Icon").image as Texture2D);
-        }
-
-        public static string GetIdentifier(string fileName, bool isInterface)
-        {
-            string name = Regex.Replace(Path.GetFileNameWithoutExtension(fileName), @"\s+", "");
-
-            if (!Regex.IsMatch(name, @"^[A-Za-z][A-Za-z0-9_]*$"))
-                return null;
-
-            name = char.ToUpperInvariant(name[0]) + name.Substring(1);
-
-            if (isInterface && !(name.Length > 1 && name[0] == 'I' && char.IsUpper(name[1])))
-                name = "I" + name;
-
-            return Regex.IsMatch(name, @"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$", RegexOptions.IgnoreCase) ? null : name;
+            action.Begin(defaultName + ".cs", EditorGUIUtility.IconContent("cs Script Icon").image as Texture2D);
         }
 
         protected override void Create(string folder, string name)
         {
-            string typeName = GetIdentifier(name, template.Contains("interface #NAME#"));
+            string typeName = GetTypeName(name);
 
             if (typeName == null)
             {
-                Debug.LogWarning("Start the name with a letter. Use letters A-Z, digits and underscores.");
+                Debug.LogWarning("The name has to start with a letter and use only letters, digits and underscores.");
                 return;
             }
 
-            int editorIndex = Array.FindIndex(folder.Split('/'), part => string.Equals(part, "Editor", StringComparison.OrdinalIgnoreCase));
-
-            try
+            // Editor scripts go in a folder called Editor
+            if (editorOnly && !$"/{folder}/".Contains("/Editor/"))
             {
-                if (editorOnly && editorIndex < 0)
-                    folder = AssetDatabase.IsValidFolder(folder + "/Editor") ? folder + "/Editor" : FolderCreator.CreateChild(folder, "Editor");
-                else if (!editorOnly && editorIndex >= 0)
-                    folder = string.Join("/", folder.Split('/'), 0, editorIndex);
+                if (!AssetDatabase.IsValidFolder(folder + "/Editor"))
+                    AssetDatabase.CreateFolder(folder, "Editor");
 
-                string baseName = typeName;
-                int suffix = 1;
-
-                while (File.Exists($"{folder}/{typeName}.cs") || File.Exists($"{folder}/{typeName}.cs.meta") ||
-                       AssetDatabase.LoadMainAssetAtPath($"{folder}/{typeName}.cs") != null)
-                    typeName = baseName + suffix++;
-
-                string path = $"{folder}/{typeName}.cs";
-                string source = template.Replace("#NAME#", typeName)
-                    .Replace("#TITLE#", ObjectNames.NicifyVariableName(typeName))
-                    .Replace("#TARGET#", targetType)
-                    .Replace("#EXTENSION#", typeName.ToLowerInvariant());
-
-                using (FileStream stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write))
-                using (StreamWriter writer = new StreamWriter(stream, new UTF8Encoding(false)))
-                    writer.Write(source);
-
-                AssetDatabase.ImportAsset(path);
-                ProjectWindowUtil.ShowCreatedAsset(AssetDatabase.LoadAssetAtPath<MonoScript>(path));
+                folder += "/Editor";
             }
-            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
-            {
-                Debug.LogError($"Could not create {typeName} in {folder}. {exception.Message}");
-            }
+
+            // The class name has to match the file name, so a number is added to the name if the file already exists
+            string baseName = typeName;
+            int number = 1;
+
+            while (File.Exists($"{folder}/{typeName}.cs"))
+                typeName = baseName + number++;
+
+            string path = $"{folder}/{typeName}.cs";
+            string source = template
+                .Replace("#NAME#", typeName)
+                .Replace("#TITLE#", ObjectNames.NicifyVariableName(typeName));
+
+            File.WriteAllText(path, source, new UTF8Encoding(false));
+            AssetDatabase.ImportAsset(path);
+            ProjectWindowUtil.ShowCreatedAsset(AssetDatabase.LoadAssetAtPath<MonoScript>(path));
+        }
+
+        private string GetTypeName(string fileName)
+        {
+            string name = Regex.Replace(Path.GetFileNameWithoutExtension(fileName), "[^A-Za-z0-9_]", "");
+
+            if (name.Length == 0 || char.IsDigit(name[0]))
+                return null;
+
+            name = char.ToUpperInvariant(name[0]) + name.Substring(1);
+
+            // Interfaces start with an I followed by a capital letter
+            bool hasInterfacePrefix = name.Length > 1 && name[0] == 'I' && char.IsUpper(name[1]);
+
+            if (template == ScriptTemplates.Interface && !hasInterfacePrefix)
+                name = "I" + name;
+
+            return name;
         }
     }
 }

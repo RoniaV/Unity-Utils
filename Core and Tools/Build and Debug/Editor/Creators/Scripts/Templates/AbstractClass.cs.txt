@@ -1,4 +1,0 @@
-/// <summary>Defines the common behaviour of #TITLE# implementations.</summary>
-public abstract class #NAME#
-{
-}

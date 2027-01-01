@@ -1,7 +1,0 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement class="browser">
-        <ui:Label text="Project prefabs" class="heading" />
-        <ui:TextField name="filter" label="Filter" />
-        <ui:ListView name="results" />
-    </ui:VisualElement>
-</ui:UXML>

@@ -2,7 +2,7 @@ using UnityEditor;
 
 namespace UnityUtils.Creators
 {
-    /// <summary>Creates feature folders in the current Project directory.</summary>
+    /// <summary>Adds the feature folder options to the Project window Create menu.</summary>
     public static class FolderCreationMenu
     {
         private const string Menu = "Assets/Create/Folders/";
@@ -14,46 +14,34 @@ namespace UnityUtils.Creators
             FolderCreator.StartCreation("New System", "Scripts");
         }
 
-        [MenuItem(Menu + "3D Object", false, 81)]
-        private static void CreateObject3D()
-        {
-            FolderCreator.StartCreation("New 3D Object", "Scripts", "Prefabs", "3D Models", "Materials");
-        }
-
-        [MenuItem(Menu + "2D Object", false, 82)]
-        private static void CreateObject2D()
-        {
-            FolderCreator.StartCreation("New 2D Object", "Scripts", "Prefabs", "Sprites");
-        }
-
-        [MenuItem(Menu + "UI", false, 83)]
-        private static void CreateUI()
-        {
-            FolderCreator.StartCreation("New UI", "Scripts", "Prefabs", "Sprites", "Animations");
-        }
-
-        [MenuItem(Menu + "Editor Tool", false, 84)]
-        private static void CreateEditorTool()
-        {
-            FolderCreator.StartCreation("New Tool", "Editor");
-        }
-
-        [MenuItem(Menu + "Scene", false, 85)]
-        private static void CreateScene()
-        {
-            FolderCreator.StartCreation("New Scene", "Scenes", "Scripts", "Prefabs", "Lighting");
-        }
-
-        [MenuItem(Menu + "Complete System", false, 86)]
+        [MenuItem(Menu + "Complete System", false, 81)]
         private static void CreateCompleteSystem()
         {
             FolderCreator.StartCreation("New System", "Scripts", "Prefabs", "Data", "Animations", "Audio", "Visuals");
         }
 
-        [MenuItem(Menu + "From Preset...", false, 87)]
-        private static void CreateFromPreset()
+        [MenuItem(Menu + "3D Object", false, 82)]
+        private static void CreateObject3D()
         {
-            FolderPresetWindow.Open();
+            FolderCreator.StartCreation("New 3D Object", "Scripts", "Prefabs", "3D Models", "Materials");
+        }
+
+        [MenuItem(Menu + "2D Object", false, 83)]
+        private static void CreateObject2D()
+        {
+            FolderCreator.StartCreation("New 2D Object", "Scripts", "Prefabs", "Sprites");
+        }
+
+        [MenuItem(Menu + "UI", false, 84)]
+        private static void CreateUI()
+        {
+            FolderCreator.StartCreation("New UI", "Scripts", "Prefabs", "Sprites", "Animations");
+        }
+
+        [MenuItem(Menu + "Editor Tool", false, 85)]
+        private static void CreateEditorTool()
+        {
+            FolderCreator.StartCreation("New Tool", "Editor");
         }
     }
 }

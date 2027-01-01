@@ -70,8 +70,9 @@ Foundations used by other systems, and tools for development and publishing. [Fo
 |---|---|
 | [Programming Patterns](Core%20and%20Tools/Programming%20Patterns) | Singleton, timer, object pool, state machine and `DontDestroy`. |
 | [Scene Transition System](Core%20and%20Tools/Scene%20Transition%20System) | Scene loading with visual transitions chosen on every load. |
-| [Build and Debug](Core%20and%20Tools/Build%20and%20Debug) | Utilities to test during development and to publish a game. |
+| [Build and Debug](Core%20and%20Tools/Build%20and%20Debug) | Utilities to test during development and to publish a game, and menus to create folders, objects and scripts. |
 | [Furniture Database Tool](Core%20and%20Tools/Furniture%20Database%20Tool) | Editor tool to add furniture to a database and edit prefabs in batch. |
+| [Tools Script Templates](Core%20and%20Tools/Tools%20Script%20Templates) | Templates to copy and paste to make editor tools: inspectors, windows, menus, Scene tools, gizmos and more. |
 
 ![Furniture Database Tool](ADD_IMAGE_OR_GIF_PATH_HERE)
 
@@ -118,6 +119,7 @@ The scripts come from my own projects. This repository was cleaned up and rebuil
 - **Cleanup of my code:** formatting, dead code and bug fixes in the scripts that I wrote.
 - **Comments and READMEs:** all the code comments and all the READMEs were written with AI.
 - **Redesigned or new scripts:** I described what each piece had to do and the AI wrote the code. This includes the Programming Patterns, the Interact systems, `FootIK`, the Chat, Language, Quest, Menu, Scene Transition and Text Displayer systems, the window of the Furniture Database Tool, `AimJoystick`, `TrajectoryPreview` and `LeftElidedText`.
+- **Creators and Tools Script Templates:** these two folders (`Build and Debug/Editor/Creators` and `Tools Script Templates`) were generated with AI from my specifications.
 - **Shaders:** in this pass only the comments and names were changed. ADD_WHICH_SHADERS_WERE_WRITTEN_WITH_AI_HERE.
 - **Not tested by the AI:** it had no access to Unity, so it could not compile or run the code. ADD_TESTING_STATUS_HERE (which systems I have tested in a project).
 

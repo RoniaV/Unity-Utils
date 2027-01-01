@@ -1,52 +1,67 @@
-# Inspectors and drawers
+# Inspectors
 
-Use [RangeExampleEditor](Editor/RangeExampleEditor.cs) for a minimal IMGUI inspector, [LabelExampleEditor](Editor/LabelExampleEditor.cs) for UI Toolkit and [PaletteEditor](Editor/PaletteEditor.cs) for an asset editor with a preview. The [field guide](FieldGuide.md) covers component-side attributes.
-
-## Draw an inspector
-
-1. Add `RangeExample` to two scene objects and give them different radii.
-2. Select both. The inspector handles mixed values. Toggle **Use Target**, change the radius, undo the edit and check **Diameter**.
-3. Copy the editor, replace the target type in `CustomEditor` and rename the file and class. Use one custom editor per target type.
-4. Add specific controls between `Update` and `ApplyModifiedProperties`. Exclude manually drawn fields from the default pass.
-
-```csharp
-serializedObject.Update();
-SerializedProperty radius = serializedObject.FindProperty("radius");
-EditorGUILayout.Slider(radius, 0f, 20f);
-DrawPropertiesExcluding(serializedObject, "m_Script", "radius");
-serializedObject.ApplyModifiedProperties();
-```
-
-`Update` refreshes the serialized view and discards unapplied local edits. Commit before reading values from a button handler. `CanEditMultipleObjects` enables a shared inspector. Use `hasMultipleDifferentValues` for mixed state, and iterate `targets` for a command that should run once on each object. Serialized editing provides Undo and prefab override tracking for the fields it changes.
-
-### UI Toolkit
-
-Select a GameObject with `LabelExample`. Both controls point at `caption`. The inspector binds the returned tree automatically. In a separate window, call `root.Bind(serializedObject)` from `UnityEditor.UIElements` and unbind when the target changes. For arrays or nested values use `new PropertyField(property)`.
-
-| Need | Useful API |
+| File | What it is |
 |---|---|
-| Draw default fields | `DrawDefaultInspector`, `DrawPropertiesExcluding`, `PropertyField(property, true)` |
-| Read nested data | `FindPropertyRelative`, `arraySize`, `GetArrayElementAtIndex`, `propertyPath` |
-| Preserve inspector state | `isExpanded`, `EditorGUILayout.Foldout`, `EditorGUI.IndentLevelScope` |
-| Disable or annotate | `DisabledScope`, `HelpBox`, `EditorGUIUtility.labelWidth` |
-| Dynamic UI | `RegisterValueChangedCallback`, `TrackPropertyValue`, `SetEnabled`, `SetValueWithoutNotify` |
-| Preview | `HasPreviewGUI`, `OnPreviewGUI`, `OnInteractivePreviewGUI`, `RenderStaticPreview` |
+| `AttributesTemplate` | Component that uses the most common attributes and the `Reset` and `OnValidate` callbacks. |
+| `ReadOnlyAttribute` and `Editor/ReadOnlyDrawer` | Template of an attribute with its property drawer. |
+| `Editor/CustomInspectorTemplate` | Template of a custom Inspector for `AttributesTemplate`. |
 
-## Reusable field behaviour
+## Attributes
 
-- `ReadOnlyAttribute` is a runtime marker. Its [drawer](Editor/ReadOnlyDrawer.cs) disables GUI interaction and still asks Unity for the full height of nested data.
-- `ShowIfAttribute` stores a sibling's name. [ShowIfDrawer](Editor/InspectorDrawers.cs) resolves it from the serialized path, including arrays. Mixed values and missing conditions leave the field visible. To invert the test change the final boolean expression.
-- `SeparatorDrawer` is a decorator. Its height belongs to the space before the field. A decorator can coexist with a property drawer.
-- `ButtonAttribute` marks a public parameterless instance method. [RangeHeader](Editor/RangeHeader.cs) listens to `Editor.finishedDefaultHeaderGUI` and limits reflection to this one type. It records the targets before invoking the method and records prefab overrides afterward.
+| Attribute | Where | What it does |
+|---|---|---|
+| `[SerializeField]` | Field | Shows a private field in the Inspector and saves it. |
+| `[HideInInspector]` | Field | Saves a public field but hides it. |
+| `[NonSerialized]` | Field | A public field that is neither saved nor shown. |
+| `[field: SerializeField]` | Property | Saves an auto-property. Other attributes also need `field:` (`[field: Header("")]`). |
+| `[Header("")]`, `[Space]` | Field | Title and space between fields. |
+| `[Tooltip("")]` | Field | Text shown when the mouse is over the field. |
+| `[Range(min, max)]`, `[Min(x)]` | Field | Slider and minimum value. |
+| `[Delayed]` | Field | The value changes when you press Enter, not while you type. |
+| `[TextArea(min, max)]`, `[Multiline]` | Field | Text box with several lines. |
+| `[ColorUsage(showAlpha, hdr)]` | Field | Options of the color picker. |
+| `[InspectorName("")]` | Enum value | Name shown in the Inspector. |
+| `[ContextMenuItem("name", "method")]` | Field | Adds an option to the right-click menu of the field. |
+| `[FormerlySerializedAs("oldName")]` | Field | Keeps the saved value after renaming the field. |
+| `[AddComponentMenu("path")]` | Class | Where the component is in the Add Component menu. |
+| `[RequireComponent(typeof(X))]` | Class | Adds component X automatically and prevents removing it. |
+| `[DisallowMultipleComponent]` | Class | Only one on each object. |
+| `[ExecuteAlways]` | Class | Runs `Update` and other messages in Edit mode too. |
+| `[SelectionBase]` | Class | Clicking a child in the Scene view selects this object. |
+| `[HelpURL("")]` | Class | The help button of the component opens this link. |
+| `[ContextMenu("name")]` | Method | Adds the method to the component menu (the three dots). |
 
-To draw every occurrence of a serializable class instead, target `[CustomPropertyDrawer(typeof(YourData))]`. Read children with `property.FindPropertyRelative("fieldName")`. Pair `EditorGUI.BeginProperty` and `EndProperty` around custom subcontrols. Report the same height you consume. A UI Toolkit drawer can return a visual tree from `CreatePropertyGUI`. Keep `OnGUI` when an IMGUI parent also needs it.
+## Callbacks
 
-## Reorder a palette
+- `Reset()`: when the component is added and when Reset is chosen in its menu. Use it for default values that depend on the object.
+- `OnValidate()`: when a value changes in the Inspector. Use it to clamp values or keep two values consistent. Do not create or destroy objects inside it.
 
-Use **Create > Tool Templates > Palette**. Add three colors, reorder them and expand the preview at the inspector bottom. The preview reads the same array the list edits.
+## How to make a custom Inspector
 
-`ReorderableList` lives in `UnityEditorInternal`. Its API can change. Replace it with a bound `ListView` for a UI Toolkit project. Common hooks include `drawHeaderCallback`, `drawElementCallback`, `elementHeightCallback`, `onAddCallback`, `onRemoveCallback` and `onReorderCallback`. Initialize new entries explicitly when copied array values would be misleading.
+1. Create a class in an `Editor` folder that inherits from `Editor`, with `[CustomEditor(typeof(MyComponent))]`.
+2. Find the properties in `OnEnable` with `serializedObject.FindProperty("fieldName")`.
+3. Draw them in `OnInspectorGUI`, between `serializedObject.Update()` and `serializedObject.ApplyModifiedProperties()`. This gives Undo and prefab support.
+4. To change the component directly (for example from a button), call `Undo.RecordObject(target, "name")` first.
 
-## Unity reference
+| API | What it does |
+|---|---|
+| `DrawDefaultInspector()` | Draws all the fields as usual. |
+| `DrawPropertiesExcluding(serializedObject, "m_Script", "field")` | All the fields except the ones in the list. |
+| `EditorGUILayout.PropertyField(property)` | Draws one property with its attributes. |
+| `EditorGUILayout.HelpBox(text, MessageType)` | Info, warning or error box. |
+| `EditorGUI.BeginChangeCheck()` and `EndChangeCheck()` | Detect if the user changed a control. |
+| `[CanEditMultipleObjects]` | Allows the Inspector with several objects selected. Use `targets` instead of `target`. |
 
-[Editor](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Editor.html) · [CustomEditor](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/CustomEditor.html) · [SerializedObject](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/SerializedObject.html) · [SerializedProperty](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/SerializedProperty.html) · [PropertyDrawer](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/PropertyDrawer.html) · [DecoratorDrawer](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/DecoratorDrawer.html) · [EditorGUI](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/EditorGUI.html) · [ListView](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/UIElements.ListView.html)
+## How to make a property drawer
+
+1. Create the attribute (a class that inherits from `PropertyAttribute`) outside the `Editor` folder.
+2. Create the drawer in an `Editor` folder with `[CustomPropertyDrawer(typeof(MyAttribute))]`, inheriting from `PropertyDrawer`.
+3. Draw the field in `OnGUI(Rect position, SerializedProperty property, GUIContent label)`.
+4. If the field has another height than normal, return it in `GetPropertyHeight`. To hide a field depending on a condition (a "ShowIf"), return 0 there and do not draw it.
+
+## Links
+
+- [Editor](https://docs.unity3d.com/ScriptReference/Editor.html) and [CustomEditor](https://docs.unity3d.com/ScriptReference/CustomEditor.html)
+- [SerializedProperty](https://docs.unity3d.com/ScriptReference/SerializedProperty.html)
+- [PropertyDrawer](https://docs.unity3d.com/ScriptReference/PropertyDrawer.html)
+- [Attributes of UnityEngine](https://docs.unity3d.com/ScriptReference/HeaderAttribute.html) (the other attributes are in the same list)

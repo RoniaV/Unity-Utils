@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace UnityUtils.Creators
 {
-    /// <summary>Creates scene hierarchies from the GameObject menu or a Hierarchy context click.</summary>
+    /// <summary>Adds the object structures to the GameObject menu and to the Hierarchy context menu.</summary>
     public static class GameObjectCreationMenu
     {
         private const string Menu = "GameObject/Structures/";
@@ -24,49 +24,45 @@ namespace UnityUtils.Creators
         [MenuItem(Menu + "Camera Rig", false, 10)]
         private static void CreateCameraRig(MenuCommand command)
         {
-            GameObjectCreator.CreateRig(command);
+            GameObjectCreator.Create(command, "Camera Rig", root =>
+            {
+                GameObject pivot = GameObjectCreator.AddChild("Pivot", root);
+                GameObject camera = GameObjectCreator.AddChild("Camera", pivot);
+
+                camera.AddComponent<Camera>();
+                camera.transform.localPosition = Vector3.back * 5f;
+            });
         }
 
         [MenuItem(Menu + "Waypoint Path", false, 10)]
-        private static void CreatePath(MenuCommand command)
+        private static void CreateWaypointPath(MenuCommand command)
         {
             GameObjectCreator.Create(command, "Waypoint Path", "Point 0", "Point 1");
         }
 
         [MenuItem(Menu + "UI Screen", false, 10)]
-        private static void CreateScreen(MenuCommand command)
+        private static void CreateUIScreen(MenuCommand command)
         {
-            GameObjectCreator.CreateScreen(command);
+            GameObjectCreator.Create(command, "UI Screen", root =>
+            {
+                // The Canvas is only added if the screen is not already inside one
+                if (root.GetComponentInParent<Canvas>() == null)
+                {
+                    root.AddComponent<Canvas>();
+                    root.AddComponent<UnityEngine.UI.CanvasScaler>();
+                    root.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+                }
+
+                GameObjectCreator.AddChild("Background", root, true);
+                GameObjectCreator.AddChild("Content", root, true);
+                GameObjectCreator.AddChild("Overlay", root, true);
+            });
         }
 
         [MenuItem(Menu + "Scene Organization", false, 10)]
-        private static void CreateSceneGroups(MenuCommand command)
+        private static void CreateSceneOrganization(MenuCommand command)
         {
             GameObjectCreator.Create(command, "Scene", "Systems", "Environment", "Characters", "Gameplay", "UI", "Audio");
-        }
-
-        [MenuItem(Menu + "Create Parent From Selection", false, 10)]
-        private static void Group()
-        {
-            GameObjectCreator.ScheduleGroup(false);
-        }
-
-        [MenuItem(Menu + "Create Parent From Selection", true)]
-        private static bool CanGroup()
-        {
-            return GameObjectCreator.CanGroup(Selection.transforms, false);
-        }
-
-        [MenuItem(Menu + "Create Visual Parent", false, 10)]
-        private static void Wrap()
-        {
-            GameObjectCreator.ScheduleGroup(true);
-        }
-
-        [MenuItem(Menu + "Create Visual Parent", true)]
-        private static bool CanWrap()
-        {
-            return GameObjectCreator.CanGroup(Selection.transforms, true);
         }
     }
 }

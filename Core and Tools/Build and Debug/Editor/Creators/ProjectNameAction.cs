@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 #if UNITY_6000_5_OR_NEWER
@@ -10,26 +11,18 @@ using ObjectId = System.Int32;
 
 namespace UnityUtils.Creators
 {
-    /// <summary>Starts a Project window rename and waits for Unity to confirm the final path.</summary>
+    /// <summary>Starts a rename in the Project window and calls Create when the user confirms the name.</summary>
     public abstract class ProjectNameAction : NameAction
     {
-        protected void Begin(string fileName, Texture2D icon)
-        {
-            ProjectWindowUtil.StartNameEditingIfProjectWindowExists(default(ObjectId), this, fileName, icon, null);
-        }
-
         public override void Action(ObjectId id, string pathName, string resourceFile)
         {
-            string path = pathName.Replace('\\', '/');
-            int separator = path.LastIndexOf('/');
+            string folder = Path.GetDirectoryName(pathName).Replace('\\', '/');
+            Create(folder, Path.GetFileName(pathName));
+        }
 
-            if (separator < 0 || !path.StartsWith("Assets/") || !AssetDatabase.IsValidFolder(path.Substring(0, separator)))
-            {
-                Debug.LogWarning("Choose a destination inside Assets.");
-                return;
-            }
-
-            Create(path.Substring(0, separator), path.Substring(separator + 1));
+        protected void Begin(string defaultName, Texture2D icon)
+        {
+            ProjectWindowUtil.StartNameEditingIfProjectWindowExists(default(ObjectId), this, defaultName, icon, null);
         }
 
         protected abstract void Create(string folder, string name);

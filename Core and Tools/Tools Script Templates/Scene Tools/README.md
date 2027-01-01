@@ -1,51 +1,55 @@
-# Editing in Scene
+# Scene Tools
 
-## Try a path
+Three ways to edit things in the Scene view. They are chosen depending on who starts the tool.
 
-1. Add [EditablePath](EditablePath.cs) to a scene object, select it and switch to the component's **Draw Path** tool. The pen operates on the object's local XZ plane. Rotate the object to change the plane.
-2. Click three points. Shift-click picks an object, Alt leaves view navigation alone. Toggle **Closed** in the inspector to draw the final segment.
-3. Switch back to Move. Drag the handles and try Undo. Move the parent and check that the local points follow it.
+| File | What it is | When it appears |
+|---|---|---|
+| `SceneHandlesTemplate` and `Editor/SceneHandlesTemplateEditor` | Handles drawn with `OnSceneGUI` of a custom Editor. | While the object with the component is selected. |
+| `Editor/EditorToolTemplate` | Tool like Move or Rotate. | When the user chooses it in the Scene view toolbar. |
+| `Editor/OverlayTemplate` | Panel with buttons over the Scene view. | When it is enabled in the overlay menu (the ` key). |
 
-[EditablePathEditor](Editor/EditablePathEditor.cs) draws only while its target is inspected. [PathPen](Editor/PathPen.cs) owns the click operation. Both use `TransformPoint` and `InverseTransformPoint`, so points are editable in world space but stored in local space.
+## How to make a handle for a component
 
-## Choose a host
+1. Create a custom Editor for the component (see [Inspectors](../Inspectors)).
+2. Add `void OnSceneGUI()` and draw the handles there.
+3. Wrap each interactive handle in `EditorGUI.BeginChangeCheck()` and `EndChangeCheck()`. When it changes, call `Undo.RecordObject` and apply the value.
 
-| Goal | API and example |
+| API | What it does |
 |---|---|
-| Draw controls for one selection | `Editor.OnSceneGUI` in the path editor |
-| Keep drawing with no selection | `SceneView.duringSceneGui` in [Placement Tool](../Placement%20Tool/README.md) |
-| Globally selectable tool | `[EditorTool("Move Selection")]` in [MoveSelectionTool](Editor/MoveSelectionTool.cs) |
-| Component tool | `[EditorTool("Draw Path", typeof(EditablePath))]` restricts the target |
-| Change the active tool set | [PathContext](Editor/PathContext.cs) maps Move to the custom tool. Select **Selection Editing** in the tool context selector and return to the default context to restore the usual tools. |
-| Dockable Scene controls | [SceneFrameOverlay](Editor/SceneFrameOverlay.cs) returns UI Toolkit content |
-| Horizontal or vertical toolbar | [SceneToolbar](Editor/SceneToolbar.cs) combines a frame button and a pivot toggle. Use the Overlays menu to show it. |
+| `Handles.PositionHandle`, `RotationHandle`, `ScaleHandle` | Move, rotate and scale handles. |
+| `Handles.DrawLine`, `DrawWireDisc`, `DrawSolidDisc`, `DrawWireCube` | Shapes. Their color is `Handles.color`. |
+| `Handles.Label(position, text)` | Text in the Scene view. |
+| `Handles.matrix` | Draws in the local space of an object. |
 
-The toolbar IDs in `EditorToolbarElement` must match the IDs passed to `ToolbarOverlay`. `IAccessContainerWindow` identifies which view owns a button when several Scene windows are open. `ToolManager.SetActiveTool<T>()`, `RestorePreviousTool()` and `activeToolType` help when switching from a custom window.
+## Click to place objects
 
-## Mouse input and picking
-
-- `Event.current.mousePosition` is in GUI coordinates. Use `HandleUtility.GUIPointToWorldRay`. `Plane.Raycast` gives a distance to an infinite plane. `Physics.Raycast` hits matching 3D colliders. For 2D use `Physics2D.GetRayIntersection`.
-- `HandleUtility.PickGameObject` selects rendered geometry at a GUI point. `WorldToGUIPoint` converts a world position to a GUI label anchor.
-- During Layout, request a control ID and call `HandleUtility.AddDefaultControl` only while the tool is active. Respect `HandleUtility.nearestControl` on click. Consume only input you handle. Avoid consuming Layout or Repaint.
-- For dragging, claim `GUIUtility.hotControl` on mouse down, update on drag and release it on mouse up or tool deactivation. Provide an Escape cancellation path.
-- Repaint on mouse movement for a live preview. Draw expensive geometry on Repaint. Always let interactive handles process their required events.
-
-## Manipulators
+A tool with its own window can listen to the Scene view with `SceneView.duringSceneGui`:
 
 ```csharp
-EditorGUI.BeginChangeCheck();
-Quaternion rotation = Handles.RotationHandle(target.rotation, target.position);
+SceneView.duringSceneGui += OnSceneGUI;   // OnEnable. Remove it in OnDisable
 
-if (EditorGUI.EndChangeCheck())
+private void OnSceneGUI(SceneView sceneView)
 {
-    Undo.RecordObject(target, "Rotate target");
-    target.rotation = rotation;
-    PrefabUtility.RecordPrefabInstancePropertyModifications(target);
+    Event currentEvent = Event.current;
+
+    // Stops the click from selecting other objects
+    HandleUtility.AddDefaultControl(GUIUtility.GetControlID(FocusType.Passive));
+
+    if (currentEvent.type == EventType.MouseDown && currentEvent.button == 0 && !currentEvent.alt)
+    {
+        Ray ray = HandleUtility.GUIPointToWorldRay(currentEvent.mousePosition);
+
+        if (Physics.Raycast(ray, out RaycastHit hit))
+            Debug.Log(hit.point);
+
+        currentEvent.Use();
+    }
 }
 ```
 
-Use `PositionHandle`, `RotationHandle`, `ScaleHandle`, `RadiusHandle` or `Slider`. For a custom clickable point combine `Handles.Button`, `HandleUtility.GetHandleSize` and `Handles.SphereHandleCap`. For a movable area use `UnityEditor.IMGUI.Controls.BoxBoundsHandle` and copy its center and size back after a change. See [Gizmos and Handles](../Gizmos%20and%20Handles/README.md) for formulas.
+## Links
 
-## Unity reference
-
-[OnSceneGUI](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Editor.OnSceneGUI.html) · [duringSceneGui](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/SceneView-duringSceneGui.html) · [EditorTool](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/EditorTools.EditorTool.html) · [EditorToolContext](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/EditorTools.EditorToolContext.html) · [Overlay](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Overlays.Overlay.html) · [ToolbarOverlay](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Overlays.ToolbarOverlay.html) · [HandleUtility](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/HandleUtility.html) · [Handles](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Handles.html)
+- [Handles](https://docs.unity3d.com/ScriptReference/Handles.html)
+- [EditorTool](https://docs.unity3d.com/ScriptReference/EditorTools.EditorTool.html)
+- [Overlay](https://docs.unity3d.com/ScriptReference/Overlays.Overlay.html)
+- [SceneView.duringSceneGui](https://docs.unity3d.com/ScriptReference/SceneView-duringSceneGui.html)
